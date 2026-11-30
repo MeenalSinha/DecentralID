@@ -45,13 +45,13 @@ services:
   # ============================================================================
   # 2. Frontend Web Application (React 18 + Vite 5 SPA)
   # ============================================================================
+  # In Render Blueprints, static sites use `type: web` with `runtime: static`.
   # Static Sites on Render are 100% free, have unlimited bandwidth,
   # global CDN caching, and NEVER sleep or spin down!
   # ============================================================================
-  - type: static
+  - type: web
     name: decentralid-web
-    plan: free
-    region: oregon
+    runtime: static
     buildCommand: cd frontend && npm install && npm run build
     staticPublishPath: ./frontend/dist
     routes:
