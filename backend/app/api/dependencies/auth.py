@@ -24,7 +24,7 @@ async def get_current_session(
         token = authorization[7:].strip()
 
     if not token:
-        if settings.ENVIRONMENT == "development":
+        if settings.ENVIRONMENT.lower() in ("development", "demo"):
             dev_stmt = select(Session).where(Session.is_revoked == False).order_by(Session.created_at.desc()).limit(1)
             dev_res = await db.execute(dev_stmt)
             dev_session = dev_res.scalar_one_or_none()

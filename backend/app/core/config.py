@@ -26,7 +26,7 @@ class Settings(BaseSettings):
 
     # Allowed SIWE Domains
     ALLOWED_SIWE_DOMAINS: List[str] = Field(
-        default=["localhost", "127.0.0.1", "decentralid.org", "app.decentralid.org"]
+        default=["localhost", "127.0.0.1", "decentralid.org", "app.decentralid.org", "*.onrender.com"]
     )
 
     # Database
@@ -55,6 +55,24 @@ class Settings(BaseSettings):
             "http://localhost:3000",
         ]
     )
+
+    @field_validator("CORS_ORIGINS", mode="before")
+    def validate_cors_origins(cls, v):
+        if isinstance(v, str):
+            if v.startswith("["):
+                import json
+                return json.loads(v)
+            return [x.strip() for x in v.split(",") if x.strip()]
+        return v
+
+    @field_validator("ALLOWED_SIWE_DOMAINS", mode="before")
+    def validate_siwe_domains(cls, v):
+        if isinstance(v, str):
+            if v.startswith("["):
+                import json
+                return json.loads(v)
+            return [x.strip() for x in v.split(",") if x.strip()]
+        return v
 
     @field_validator("DATABASE_URL", mode="before")
     def validate_database_url(cls, v: str) -> str:

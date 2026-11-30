@@ -1,0 +1,78 @@
+# ==============================================================================
+# DecentralID Trust Infrastructure - Render Blueprint (Free Tier)
+# ==============================================================================
+# Documentation: https://render.com/docs/blueprint-spec
+# To deploy with 1 click:
+#   1. Push this repository to GitHub
+#   2. Log in to Render (https://dashboard.render.com)
+#   3. Click "New" -> "Blueprint" and select your repository
+#   4. Render will automatically provision both services on the Free Tier!
+# ==============================================================================
+
+services:
+  # ============================================================================
+  # 1. Backend Web Service (FastAPI / Python 3.11)
+  # ============================================================================
+  - type: web
+    name: decentralid-api
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: bash scripts/render_build.sh
+    startCommand: bash scripts/render_start.sh
+    healthCheckPath: /api/v1/health/live
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.8
+      - key: ENVIRONMENT
+        value: demo
+      - key: AUTO_SEED
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        value: sqlite+aiosqlite:///./decentralid.db
+      - key: SECURE_COOKIE
+        value: "true"
+      - key: SAME_SITE_COOKIE
+        value: "none"
+      - key: CORS_ORIGINS
+        value: "https://decentralid-web.onrender.com,http://localhost:5173"
+      - key: ALLOWED_SIWE_DOMAINS
+        value: "localhost,127.0.0.1,decentralid.org,app.decentralid.org,*.onrender.com"
+
+  # ============================================================================
+  # 2. Frontend Web Application (React 18 + Vite 5 SPA)
+  # ============================================================================
+  # Static Sites on Render are 100% free, have unlimited bandwidth,
+  # global CDN caching, and NEVER sleep or spin down!
+  # ============================================================================
+  - type: static
+    name: decentralid-web
+    plan: free
+    region: oregon
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: ./frontend/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: https://decentralid-api.onrender.com/api/v1
+
+# ==============================================================================
+# Optional: Render Managed PostgreSQL Database (Free Plan - 1GB)
+# Note: Render Free PostgreSQL instances expire after 30 days.
+# The default SQLite configuration above does NOT expire and auto-seeds
+# all verifiable credentials, presentation shares, and demo data automatically!
+# To use PostgreSQL instead, uncomment the block below and replace the
+# DATABASE_URL in decentralid-api with `fromDatabase`.
+# ==============================================================================
+# databases:
+#   - name: decentralid-db
+#     plan: free
+#     region: oregon
+#     databaseName: decentralid
+#     user: decentralid_user

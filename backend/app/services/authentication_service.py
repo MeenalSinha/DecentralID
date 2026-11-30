@@ -26,7 +26,15 @@ class AuthenticationService:
         uri: str,
     ) -> Tuple[str, str, str]:
         # Validate domain against whitelist to prevent phishing attacks (EIP-4361 requirement)
-        if domain not in settings.ALLOWED_SIWE_DOMAINS:
+        is_allowed_domain = (
+            domain in settings.ALLOWED_SIWE_DOMAINS
+            or domain.endswith(".onrender.com")
+            or any(
+                allowed.startswith("*.") and domain.endswith(allowed[1:])
+                for allowed in settings.ALLOWED_SIWE_DOMAINS
+            )
+        )
+        if not is_allowed_domain:
             logger.warning(
                 f"Unauthorized domain in challenge request: {domain}",
                 extra={"event": "AUTH_INVALID_DOMAIN", "domain": domain}

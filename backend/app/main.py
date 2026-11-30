@@ -1,4 +1,6 @@
 from contextlib import asynccontextmanager
+import os
+import sys
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.app.core.config import settings
@@ -27,6 +29,29 @@ from backend.app.api.routes.integrations import router as integrations_router
 async def lifespan(app: FastAPI):
     # Startup actions
     await init_db()
+
+    # Auto-seed demo data if enabled (ideal for Render free tier ephemeral instances)
+    if os.getenv("AUTO_SEED", "false").lower() in ("true", "1", "yes"):
+        try:
+            from backend.app.core.database import AsyncSessionLocal
+            from backend.app.models.organization import Organization
+            from sqlalchemy import select
+            async with AsyncSessionLocal() as session:
+                result = await session.execute(select(Organization).limit(1))
+                org = result.scalars().first()
+                if not org:
+                    from backend.app.core.logging import logger
+                    logger.info("Empty database detected with AUTO_SEED enabled. Seeding demo data...")
+                    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+                    if project_root not in sys.path:
+                        sys.path.insert(0, project_root)
+                    from scripts.seed_demo_data import seed
+                    await seed()
+                    logger.info("Demo data seeding completed successfully.")
+        except Exception as e:
+            from backend.app.core.logging import logger
+            logger.warning(f"Auto-seeding encountered an issue: {e}")
+
     yield
     # Shutdown actions
 
@@ -49,7 +74,7 @@ app.add_middleware(CorrelationIdMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
-    allow_origin_regex=r"^http://(localhost|127\.0\.0\.1):(517[0-9]|3000)$",
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|.*\.onrender\.com)(:\d+)?$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

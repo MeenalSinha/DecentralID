@@ -101,3 +101,18 @@ cd sdk/typescript
 npm install
 npm run build
 ```
+
+---
+
+## ☁️ Deploy on Render (Free Tier)
+
+DecentralID is pre-configured for **1-click zero-cost deployment** on Render's Free Tier using the included [`render.yaml`](render.yaml) Blueprint:
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy)
+
+- **Frontend**: Render Static Site (React 18 / Vite 5) — 100% free, automated HTTPS, global CDN, never sleeps!
+- **Backend**: Render Web Service (FastAPI / Python 3.11) — Free tier with startup auto-seeding of IIT Delhi demo data.
+- **Database**: Zero-setup SQLite (or optional Render managed PostgreSQL).
+
+For full step-by-step instructions, environment variable descriptions, and cold-start optimizations, read the [Render Deployment Guide](docs/deployment/RENDER_DEPLOYMENT.md).
+
