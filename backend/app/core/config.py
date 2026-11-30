@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import List, Optional, Union
 import os
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     SAME_SITE_COOKIE: str = Field(default="lax")
 
     # Allowed SIWE Domains
-    ALLOWED_SIWE_DOMAINS: List[str] = Field(
+    ALLOWED_SIWE_DOMAINS: Union[List[str], str] = Field(
         default=["localhost", "127.0.0.1", "decentralid.org", "app.decentralid.org", "*.onrender.com"]
     )
 
@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     STORAGE_DIR: str = Field(default="storage")
 
     # CORS
-    CORS_ORIGINS: List[str] = Field(
+    CORS_ORIGINS: Union[List[str], str] = Field(
         default=[
             "http://localhost:5173",
             "http://127.0.0.1:5173",
@@ -59,6 +59,7 @@ class Settings(BaseSettings):
     @field_validator("CORS_ORIGINS", mode="before")
     def validate_cors_origins(cls, v):
         if isinstance(v, str):
+            v = v.strip()
             if v.startswith("["):
                 import json
                 return json.loads(v)
@@ -68,6 +69,7 @@ class Settings(BaseSettings):
     @field_validator("ALLOWED_SIWE_DOMAINS", mode="before")
     def validate_siwe_domains(cls, v):
         if isinstance(v, str):
+            v = v.strip()
             if v.startswith("["):
                 import json
                 return json.loads(v)

@@ -38,9 +38,9 @@ services:
       - key: SAME_SITE_COOKIE
         value: "none"
       - key: CORS_ORIGINS
-        value: "https://decentralid-web.onrender.com,http://localhost:5173"
+        value: '["https://decentralid-web.onrender.com", "http://localhost:5173"]'
       - key: ALLOWED_SIWE_DOMAINS
-        value: "localhost,127.0.0.1,decentralid.org,app.decentralid.org,*.onrender.com"
+        value: '["localhost", "127.0.0.1", "decentralid.org", "app.decentralid.org", "*.onrender.com"]'
 
   # ============================================================================
   # 2. Frontend Web Application (React 18 + Vite 5 SPA)
